@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08121d">
+  <title>Aircraft Monitor</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <style>
+    :root { --night:#08121d; --panel:#0f2237; --line:#1f3a57; --text:#eaf2fa; --steel:#8aa6c1; --amber:#ffb547; --ink:#0e2238; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--night); color:var(--text); font:500 20px/1.35 'Barlow Condensed', 'Arial Narrow', sans-serif; padding:20px 18px 56px; max-width:560px; margin-inline:auto; }
+    .back { display:inline-block; padding:6px 0; color:var(--amber); text-decoration:none; font-size:20px; }
+    h1 { font-size:34px; font-weight:700; margin:6px 0 2px; }
+    h2 { font-size:24px; font-weight:600; margin:30px 0 12px; }
+    .status { display:flex; align-items:center; gap:10px; color:var(--steel); font-size:20px; }
+    .dot { width:12px; height:12px; border-radius:50%; background:#ff5d5d; flex:none; }
+    .dot.live { background:#3ddc84; } .dot.demo { background:var(--amber); }
+    .views { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .views button { height:72px; border:2px solid var(--line); border-radius:16px; background:var(--panel); color:var(--text); font:600 22px 'Barlow Condensed', sans-serif; }
+    .views button.active, .seg button.active, .chips button.active { background:var(--amber); border-color:var(--amber); color:var(--ink); }
+    label { display:block; color:var(--steel); font-size:19px; margin:16px 0 6px; }
+    input[type=text], input[type=number] { width:100%; height:52px; padding:0 14px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:500 22px 'IBM Plex Mono', monospace; }
+    input[type=range] { width:100%; accent-color:var(--amber); height:40px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .search { display:grid; grid-template-columns:1fr auto; gap:10px; }
+    .btn { height:52px; padding:0 20px; border-radius:12px; background:var(--panel); border:2px solid var(--line); color:var(--text); font:600 22px 'Barlow Condensed', sans-serif; }
+    .btn.primary { width:100%; height:60px; margin-top:18px; background:var(--amber); border-color:var(--amber); color:var(--ink); font-size:26px; }
+    .msg { min-height:26px; margin-top:10px; color:var(--steel); } .msg.err { color:#ff8a8a; } .msg.ok { color:#6be3a2; }
+    .count { color:var(--amber); font-family:'IBM Plex Mono', monospace; }
+    .current { margin-top:4px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; background:var(--panel); }
+    .current b { display:block; font-size:24px; font-weight:600; }
+    .current span { color:var(--steel); font:400 16px 'IBM Plex Mono', monospace; }
+    .results { display:grid; gap:8px; margin-top:12px; }
+    .results button { text-align:left; padding:12px 14px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:600 22px/1.25 'Barlow Condensed', sans-serif; }
+    .results small { display:block; color:var(--steel); font:400 14px/1.3 'IBM Plex Mono', monospace; margin-top:2px; }
+    .seg, .chips { display:grid; gap:8px; }
+    .seg { grid-template-columns:repeat(3,1fr); } .chips { grid-template-columns:repeat(5,1fr); margin-top:6px; }
+    .seg button, .chips button { height:52px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:600 21px 'Barlow Condensed', sans-serif; }
+    details { margin-top:18px; color:var(--steel); } summary { padding:8px 0; }
+    .tog { display:flex; align-items:center; gap:12px; margin:14px 0 0; color:var(--text); font-size:21px; }
+    .tog input { width:26px; height:26px; accent-color:var(--amber); }
+    .loc { display:grid; grid-template-columns:1fr auto auto; gap:8px; margin-top:8px; }
+    .loc span { padding:12px 14px; border:2px solid var(--line); border-radius:12px; background:var(--panel); font-size:21px; }
+    .loc button { padding:0 16px; }
+    select { width:100%; height:52px; padding:0 12px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:600 21px 'Barlow Condensed', sans-serif; }
+    .vchips { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+    .vchips button { height:46px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--steel); font:600 19px 'Barlow Condensed', sans-serif; }
+    .vchips button.active { border-color:var(--amber); color:var(--amber); }
+    textarea { width:100%; min-height:80px; padding:10px 14px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:500 20px 'IBM Plex Mono', monospace; }
+    .langs { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .langs button { height:48px; border:2px solid var(--line); border-radius:12px; background:var(--panel); color:var(--text); font:600 21px 'Barlow Condensed', sans-serif; }
+    .langs button.active { background:var(--amber); border-color:var(--amber); color:var(--ink); }
+    .hint { color:var(--steel); font-size:17px; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="/" data-i18n="r.back"></a>
+  <h1>Aircraft Monitor</h1>
+  <div class="status"><i class="dot" id="dot"></i><span id="status"></span></div>
+
+  <h2 data-i18n="r.sec.view"></h2>
+  <div class="views" id="views"></div>
+
+  <h2 data-i18n="r.sec.loc"></h2>
+  <div class="current"><b id="curName">–</b><span id="curCoord"></span></div>
+
+  <label for="q" data-i18n="r.addr"></label>
+  <form class="search" id="searchForm">
+    <input type="text" id="q" data-i18n-ph="r.addr.ph" autocomplete="street-address" enterkeyhint="search">
+    <button class="btn" id="find" type="submit" data-i18n="r.search"></button>
+  </form>
+  <div class="results" id="results"></div>
+  <div class="msg" id="msg"></div>
+
+  <details>
+    <summary data-i18n="r.manual"></summary>
+    <label for="name" data-i18n="r.name"></label>
+    <input type="text" id="name" maxlength="60">
+    <div class="row">
+      <div><label for="lat" data-i18n="r.lat"></label><input type="number" id="lat" step="0.0001"></div>
+      <div><label for="lon" data-i18n="r.lon"></label><input type="number" id="lon" step="0.0001"></div>
+    </div>
+    <button class="btn primary" id="save" type="button" data-i18n="r.savecoords"></button>
+  </details>
+
+  <h2 data-i18n="r.sec.radius"></h2>
+  <label for="radius" id="radiusLabel"></label>
+  <input type="range" id="radius" min="5" max="250" step="5">
+  <div class="chips" id="chips"></div>
+  <div class="hint" data-i18n="r.radius.hint"></div>
+
+  <h2 data-i18n="r.sec.theme"></h2>
+  <div class="seg" id="theme"></div>
+  <div class="hint" data-i18n="r.theme.hint"></div>
+
+  <h2 data-i18n="r.sec.locs"></h2>
+  <div id="locs"></div>
+  <button class="btn" id="saveLoc" type="button" style="margin-top:10px;width:100%" data-i18n="r.locs.save"></button>
+  <div class="hint" data-i18n="r.locs.hint"></div>
+
+  <h2 data-i18n="r.sec.rot"></h2>
+  <label class="tog"><input type="checkbox" id="rotOn"> <span data-i18n="r.rot.on"></span></label>
+  <label for="rotSec" id="rotSecLabel"></label>
+  <input type="range" id="rotSec" min="10" max="180" step="5">
+  <label data-i18n="r.rot.views"></label>
+  <div class="vchips" id="rotViews"></div>
+  <div class="hint" data-i18n="r.rot.hint"></div>
+
+  <h2 data-i18n="r.sec.night"></h2>
+  <select id="nightMode">
+    <option value="off" data-i18n="r.night.off"></option>
+    <option value="dim" data-i18n="r.night.dim"></option>
+    <option value="clock" data-i18n="r.night.clock"></option>
+    <option value="black" data-i18n="r.night.black"></option>
+  </select>
+  <div class="row">
+    <div><label for="nightFrom" data-i18n="r.from"></label><input type="number" id="nightFrom" min="0" max="23"></div>
+    <div><label for="nightTo" data-i18n="r.to"></label><input type="number" id="nightTo" min="0" max="23"></div>
+  </div>
+
+  <h2 data-i18n="r.sec.look"></h2>
+  <label data-i18n="r.style"></label>
+  <div class="seg" id="style"></div>
+  <label class="tog"><input type="checkbox" id="shift"> <span data-i18n="r.shift"></span></label>
+  <div class="hint" data-i18n="r.look.hint"></div>
+
+  <h2 data-i18n="r.sec.notify"></h2>
+  <label class="tog"><input type="checkbox" id="rare"> <span data-i18n="r.rare"></span></label>
+  <label for="watch" data-i18n="r.watch"></label>
+  <textarea id="watch" data-i18n-ph="r.watch.ph"></textarea>
+  <label for="ntfyServer" data-i18n="r.ntfy.server"></label>
+  <input type="text" id="ntfyServer" placeholder="https://ntfy.sh" autocapitalize="off">
+  <label for="ntfyTopic" data-i18n="r.ntfy.topic"></label>
+  <input type="text" id="ntfyTopic" data-i18n-ph="r.ntfy.topic.ph" autocapitalize="off">
+  <div class="row">
+    <div><label for="tgToken" data-i18n="r.tg.token"></label><input type="text" id="tgToken" autocapitalize="off"></div>
+    <div><label for="tgChat" data-i18n="r.tg.chat"></label><input type="text" id="tgChat" autocapitalize="off"></div>
+  </div>
+  <div class="hint" data-i18n="r.notify.hint"></div>
+  <button class="btn primary" id="saveNotify" type="button" data-i18n="r.save"></button>
+  <button class="btn" id="testNotify" type="button" style="width:100%;margin-top:10px" data-i18n="r.test"></button>
+  <div class="msg" id="msg2"></div>
+
+  <h2 data-i18n="r.sec.lang"></h2>
+  <div class="langs" id="langs"></div>
+  <div class="hint" data-i18n="r.lang.hint"></div>
+
+  <script src="/js/i18n.js"></script>
+  <script>
+    (() => {
+      const I = window.HM_I18N;
+      let LANG = 'en';
+      const t = (k, v) => I.translate(LANG, k, v);
+      let langPref = 'auto';
+      function resolveLang() { return I.LANGS[langPref] ? langPref : I.pick(navigator.language) || 'en'; }
+      function applyStatic() {
+        document.documentElement.lang = LANG;
+        document.title = t('r.doc');
+        document.querySelectorAll('[data-i18n]').forEach((e) => (e.textContent = t(e.dataset.i18n)));
+        document.querySelectorAll('[data-i18n-ph]').forEach((e) => e.setAttribute('placeholder', t(e.dataset.i18nPh)));
+      }
+
+      const VIEW_KEYS = ['track', 'poster', 'duo', 'runway', 'radar', 'board', 'stats', 'clock'];
+      const THEME_KEYS = ['auto', 'light', 'dark'];
+      const PRESETS = [10, 25, 50, 100, 250];
+      const $ = (id) => document.getElementById(id);
+      let ws, dragging = false, last = null;
+
+      const send = (o) => { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; };
+      function say(text, cls) { const m = $('msg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+      const mark = (box, key, attr) => box.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset[attr] === String(key)));
+      const build = (box, map, attr, onclick) => Object.entries(map).forEach(([k, label]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset[attr] = k; b.onclick = () => onclick(k); box.appendChild(b);
+      });
+
+      build($('views'), Object.fromEntries(VIEW_KEYS.map((k) => [k, ''])), 'view', (k) => { send({ type: 'setView', view: k }); mark($('views'), k, 'view'); });
+      build($('theme'), Object.fromEntries(THEME_KEYS.map((k) => [k, ''])), 'theme', (k) => { send({ type: 'setConfig', config: { theme: k } }); mark($('theme'), k, 'theme'); });
+      build($('chips'), Object.fromEntries(PRESETS.map((p) => [p, p])), 'km', (k) => setRadius(Number(k)));
+
+      const radiusText = (km) => { $('radiusLabel').innerHTML = t('r.radius', { km: '<span class="count">' + km + '</span>' }); };
+      const rotText = (sec) => { $('rotSecLabel').innerHTML = t('r.rot.every', { s: '<span class="count">' + sec + '</span>' }); };
+      function setRadius(km) {
+        $('radius').value = km; radiusText(km); mark($('chips'), km, 'km');
+        if (send({ type: 'setConfig', config: { radiusKm: km } })) say(t('m.radius', { km }), 'ok'); else say(t('m.noconn'), 'err');
+      }
+      $('radius').addEventListener('input', () => { dragging = true; radiusText($('radius').value); mark($('chips'), $('radius').value, 'km'); });
+      $('radius').addEventListener('change', () => { dragging = false; setRadius(Number($('radius').value)); });
+
+      function saveLocation(lat, lon, name) {
+        if (!send({ type: 'setConfig', config: { name, lat, lon } })) return say(t('m.noconn'), 'err');
+        $('results').textContent = '';
+        say(t('m.saved', { n: name }), 'ok');
+      }
+
+      $('searchForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const q = $('q').value.trim();
+        if (!q) return say(t('m.needaddr'), 'err');
+        say(t('m.searching')); $('results').textContent = '';
+        try {
+          const r = await fetch('/api/geocode?q=' + encodeURIComponent(q));
+          const j = await r.json();
+          if (!r.ok) return say(j.code ? t('e.' + j.code) : j.error || '', 'err');
+          say(j.results.length > 1 ? t('m.pickN') : t('m.pick1'));
+          j.results.forEach((it) => {
+            const b = document.createElement('button'); b.type = 'button';
+            b.innerHTML = '';
+            b.appendChild(document.createTextNode(it.label));
+            const s = document.createElement('small'); s.textContent = it.full; b.appendChild(s);
+            b.onclick = () => { $('name').value = it.label; $('lat').value = it.lat.toFixed(5); $('lon').value = it.lon.toFixed(5); saveLocation(it.lat, it.lon, it.label); };
+            $('results').appendChild(b);
+          });
+        } catch (_) { say(t('e.geo.down'), 'err'); }
+      };
+
+      $('save').onclick = () => {
+        const lat = parseFloat($('lat').value), lon = parseFloat($('lon').value);
+        if (!isFinite(lat) || !isFinite(lon)) return say(t('m.coords'), 'err');
+        saveLocation(lat, lon, $('name').value.trim() || t('m.myplace'));
+      };
+
+      // ---- Weitere Einstellungen (REST)
+      const STYLE_KEYS = ['default', 'retro', 'eink'];
+      let cfg = null, rotViews = [];
+      const say2 = (txt, c) => { const m = $('msg2'); m.textContent = txt; m.className = 'msg ' + (c || ''); };
+      const post = (b) => fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json()).then((j) => { loadCfg(); return j; });
+      build($('style'), Object.fromEntries(STYLE_KEYS.map((k) => [k, ''])), 'style', (k) => { post({ style: k }); mark($('style'), k, 'style'); });
+
+      function renderLocs() {
+        const box = $('locs'); box.textContent = '';
+        (cfg.locations || []).forEach((l, i) => {
+          const row = document.createElement('div'); row.className = 'loc';
+          const n = document.createElement('span'); n.textContent = l.name + ' · ' + l.radiusKm + ' km';
+          const use = document.createElement('button'); use.className = 'btn'; use.textContent = t('r.use'); use.onclick = () => post({ useLocation: i });
+          const del = document.createElement('button'); del.className = 'btn'; del.textContent = '✕'; del.setAttribute('aria-label', t('r.del')); del.onclick = () => post({ deleteLocation: i });
+          row.append(n, use, del); box.appendChild(row);
+        });
+        if (!cfg.locations.length) { const h = document.createElement('div'); h.className = 'hint'; h.textContent = t('r.locs.none'); box.appendChild(h); }
+      }
+      function renderRotViews() {
+        const box = $('rotViews'); box.textContent = '';
+        VIEW_KEYS.filter((k) => k !== 'clock').forEach((k) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = t('view.' + k);
+          b.classList.toggle('active', rotViews.includes(k));
+          b.onclick = () => {
+            rotViews = rotViews.includes(k) ? rotViews.filter((v) => v !== k) : [...rotViews, k];
+            b.classList.toggle('active'); if (rotViews.length >= 2) post({ rotate: { views: rotViews } });
+          };
+          box.appendChild(b);
+        });
+      }
+      async function loadCfg() {
+        try { cfg = await (await fetch('/api/settings')).json(); } catch (_) { return; }
+        if (cfg.lang && cfg.lang !== langPref) { langPref = cfg.lang; refreshLang(); }
+        renderLocs();
+        const set = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+        $('rotOn').checked = cfg.rotate.on; set('rotSec', cfg.rotate.seconds); rotText($('rotSec').value);
+        rotViews = cfg.rotate.views.slice(); renderRotViews();
+        set('nightMode', cfg.night.mode); set('nightFrom', cfg.night.from); set('nightTo', cfg.night.to);
+        mark($('style'), cfg.style, 'style'); $('shift').checked = cfg.shift;
+        $('rare').checked = cfg.notify.rare;
+        set('watch', cfg.notify.watch.join(', ')); set('ntfyServer', cfg.notify.ntfyServer); set('ntfyTopic', cfg.notify.ntfyTopic);
+        set('tgToken', cfg.notify.tgToken); set('tgChat', cfg.notify.tgChat);
+      }
+      $('saveLoc').onclick = () => post({ saveLocation: true }).then(() => say(t('m.locsaved'), 'ok'));
+      $('rotOn').onchange = () => post({ rotate: { on: $('rotOn').checked } });
+      $('rotSec').oninput = () => rotText($('rotSec').value);
+      $('rotSec').onchange = () => post({ rotate: { seconds: Number($('rotSec').value) } });
+      const night = () => post({ night: { mode: $('nightMode').value, from: Number($('nightFrom').value), to: Number($('nightTo').value) } });
+      ['nightMode', 'nightFrom', 'nightTo'].forEach((id) => ($(id).onchange = night));
+      $('shift').onchange = () => post({ shift: $('shift').checked });
+      $('rare').onchange = () => post({ notify: { rare: $('rare').checked } });
+      $('saveNotify').onclick = () => post({ notify: {
+        rare: $('rare').checked,
+        watch: $('watch').value.split(/[,\n;]+/).map((x) => x.trim()).filter(Boolean),
+        ntfyServer: $('ntfyServer').value.trim(), ntfyTopic: $('ntfyTopic').value.trim(),
+        tgToken: $('tgToken').value.trim(), tgChat: $('tgChat').value.trim(),
+      } }).then(() => say2(t('m.saved2'), 'ok'));
+      $('testNotify').onclick = async () => {
+        say2(t('m.sending'));
+        try { const j = await (await fetch('/api/notify-test', { method: 'POST' })).json(); say2(j.ok ? t('m.sent') : j.code ? t(j.code === 'push.none' ? 'e.push.none' : 'e.push.failed', { e: (j.error || '').replace(/^[^:]*:\s*/, '') }) : j.error || '', j.ok ? 'ok' : 'err'); }
+        catch (_) { say2(t('m.unreach'), 'err'); }
+      };
+
+      let lastStatus = null;
+      function renderStatus() {
+        const el = $('status');
+        if (!lastStatus) el.textContent = t('r.connecting');
+        else if (lastStatus.off) el.textContent = t('status.offline');
+        else if (!lastStatus.live) el.textContent = t('status.error');
+        else el.textContent = t(lastStatus.demo ? 'r.mode.demo' : 'r.mode.live') + ' · ' + t('r.inrange', { n: lastStatus.n });
+      }
+
+      // ---- Sprache
+      const LANG_CHOICES = ['auto', ...Object.keys(I.LANGS)];
+      function renderLangs() {
+        const box = $('langs'); box.textContent = '';
+        LANG_CHOICES.forEach((k) => {
+          const b = document.createElement('button'); b.type = 'button';
+          b.textContent = k === 'auto' ? t('s.lang.auto') : I.LANGS[k].name;
+          b.classList.toggle('active', k === langPref);
+          b.onclick = () => { langPref = k; refreshLang(); fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: k }) }); };
+          box.appendChild(b);
+        });
+      }
+      function refreshLang() {
+        LANG = resolveLang();
+        applyStatic();
+        VIEW_KEYS.forEach((k) => { const b = $('views').querySelector('[data-view="' + k + '"]'); if (b) b.textContent = t('view.' + k); });
+        THEME_KEYS.forEach((k) => { const b = $('theme').querySelector('[data-theme="' + k + '"]'); if (b) b.textContent = t('s.theme.' + k); });
+        STYLE_KEYS.forEach((k) => { const b = $('style').querySelector('[data-style="' + k + '"]'); if (b) b.textContent = t('r.style.' + k); });
+        radiusText($('radius').value); rotText($('rotSec').value);
+        renderLangs(); renderStatus();
+        if (cfg) { renderLocs(); renderRotViews(); }
+      }
+
+      function connect() {
+        ws = new WebSocket((location.protocol === 'https:' ? 'wss' : 'ws') + '://' + location.host + '/ws');
+        ws.onmessage = (e) => {
+          const m = JSON.parse(e.data);
+          if (m.type !== 'state') return;
+          last = m;
+          mark($('views'), m.view, 'view');
+          mark($('theme'), m.config.theme || 'auto', 'theme');
+          const live = m.status === 'live';
+          $('dot').className = 'dot ' + (live ? (m.demo ? 'demo' : 'live') : '');
+          lastStatus = { live, demo: m.demo, n: m.flights.length };
+          renderStatus();
+          $('curName').textContent = m.config.name;
+          $('curCoord').textContent = m.config.lat.toFixed(4) + ', ' + m.config.lon.toFixed(4) + ' · ' + m.config.radiusKm + ' km';
+          if (!dragging) { $('radius').value = m.config.radiusKm; radiusText(m.config.radiusKm); mark($('chips'), m.config.radiusKm, 'km'); }
+          if (!$('name').value) { $('name').value = m.config.name; $('lat').value = m.config.lat; $('lon').value = m.config.lon; }
+        };
+        ws.onclose = () => { $('dot').className = 'dot'; lastStatus = { off: true }; renderStatus(); setTimeout(connect, 2000); };
+        ws.onerror = () => ws.close();
+      }
+      refreshLang();
+      loadCfg();
+      connect();
+    })();
+  </script>
+</body>
+</html>

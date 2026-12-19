@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Kopiere diese Datei nach liveries.json und trage eigene Farben ein. Schlüssel = Airline-Name in Kleinbuchstaben, wie er am Display steht. Nur Hex-Farben. pattern 0-5 und body 0-2 sind optional. Die Einträge unten sind erfundene Beispiele.",
+  "beispiel luftfahrt": { "tail": "#2a6f97", "accent": "#f4a261", "pattern": 2, "body": 1 },
+  "muster airlines": { "tail": "#6a994e", "accent": "#f2e8cf" }
+}

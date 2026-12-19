@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Aircraft Monitor</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/display.css">
+</head>
+<body data-view="track" data-scene="sky" data-tod="day" data-theme="light">
+  <div id="stage">
+
+    <!-- ============ Ansichten 1–3: Flug Tracken, Poster, Duo-Porträt (gleiche Himmelsszene) ============ -->
+    <section id="v-sky" class="view">
+      <div class="sky-bg">
+        <div class="stars"></div>
+        <div class="sun"></div>
+        <div class="precip" id="precip"></div>
+        <div class="cloud c1"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+        <div class="cloud c2"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+        <div class="cloud c3"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+        <div class="cloud c4"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+        <div class="cloud c5"><svg viewBox="0 0 300 120"><use href="#cloud"/></svg></div>
+      </div>
+      <div id="sky-planes"></div>
+      <div class="sky-panel" id="sky-panel"></div>
+    </section>
+
+    <!-- ============ Ansicht 4: Startbahn ============ -->
+    <section id="v-runway" class="view">
+      <div class="rw-air" id="rw-air"></div>
+      <div class="rw-strip" id="rw-strip">
+        <i class="rw-bar l"></i><i class="rw-bar r"></i>
+        <span class="rw-state" id="rw-state"></span>
+      </div>
+      <div class="rw-taxi-label" id="rw-taxi-label" data-i18n="rw.taxiway"></div>
+      <div class="rw-rows" id="rw-rows"></div>
+      <div class="rw-empty" id="rw-empty"></div>
+      <div class="rw-foot" id="rw-foot"></div>
+    </section>
+
+    <!-- ============ Ansicht 5: Radar ============ -->
+    <section id="v-radar" class="view">
+      <div class="radar-bg"></div>
+      <div class="sweep" id="sweep"></div>
+      <svg id="radar" viewBox="0 0 1920 1080" width="1920" height="1080">
+        <g id="radar-grid"></g>
+        <g id="radar-trails"></g>
+        <g id="radar-planes"></g>
+      </svg>
+      <aside class="radar-list" id="radar-list"></aside>
+    </section>
+
+    <!-- ============ Ansicht 7: Statistik ============ -->
+    <section id="v-stats" class="view"><div id="stats-body"></div></section>
+
+    <!-- ============ Ansicht 8: Uhr ============ -->
+    <section id="v-clock" class="view">
+      <div class="ck">
+        <div class="ck-time" id="ck-time">--:--</div>
+        <div class="ck-date" id="ck-date"></div>
+        <div class="ck-wx" id="ck-wx"></div>
+        <div class="ck-sub" id="ck-sub"></div>
+      </div>
+    </section>
+
+    <!-- ============ Ansicht 6: Anzeigetafel ============ -->
+    <section id="v-board" class="view">
+      <div class="board-head">
+        <span data-i18n="bh.flight"></span><span data-i18n="bh.airline"></span><span data-i18n="bh.route"></span><span data-i18n="bh.aircraft"></span><span class="r" data-i18n="bh.alt"></span><span class="r" data-i18n="bh.dist"></span>
+      </div>
+      <div id="board-rows"></div>
+      <div id="board-empty" class="board-empty"></div>
+    </section>
+
+    <!-- ============ Kopfzeile + Navigation (immer sichtbar bzw. bei Berührung) ============ -->
+    <header id="top">
+      <div id="where"><b id="where-title"></b><small id="where-place"></small></div>
+      <div id="top-right">
+        <div id="weather" hidden></div>
+        <i class="sep" id="sep"></i>
+        <div id="timebox">
+          <b id="clock">--:--</b>
+          <span id="status" data-state="connecting"><i id="dot"></i><span id="status-text"></span></span>
+        </div>
+        <button id="gear" type="button" data-i18n-aria="s.title" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        </button>
+      </div>
+    </header>
+    <nav id="nav"></nav>
+    <div id="offline" hidden></div>
+    <div id="spot" hidden></div>
+    <div id="dim"></div>
+
+    <!-- ============ Einstellungen (Zahnrad) ============ -->
+    <div id="settings" hidden>
+      <div class="st-card">
+        <div class="st-qr"><div id="st-qr-img"></div><small data-i18n="s.scan"></small></div>
+        <div class="st-body">
+          <h2 data-i18n="s.title"></h2>
+          <p class="st-lead" data-i18n="s.lead"></p>
+          <div class="st-url" id="st-url"></div>
+          <div class="st-row"><span data-i18n="s.place"></span><b id="st-place">–</b></div>
+          <div class="st-row"><span data-i18n="s.radius"></span>
+            <div class="st-step"><button type="button" id="st-minus" data-i18n-aria="s.smaller" aria-label="Smaller">−</button><b id="st-radius">40 km</b><button type="button" id="st-plus" data-i18n-aria="s.bigger" aria-label="Larger">+</button></div>
+          </div>
+          <div class="st-row"><span data-i18n="s.theme"></span><div class="st-seg" id="st-theme"></div></div>
+          <div class="st-row"><span data-i18n="s.rot"></span><div class="st-seg" id="st-rot"></div></div>
+          <div class="st-row"><span data-i18n="s.lang"></span><div class="st-step"><button type="button" id="st-lang-prev" data-i18n-aria="s.prev" aria-label="Previous">‹</button><b id="st-lang">–</b><button type="button" id="st-lang-next" data-i18n-aria="s.next" aria-label="Next">›</button></div></div>
+          <div class="st-row" id="st-loc-row" hidden><span data-i18n="s.loc"></span>
+            <div class="st-step"><button type="button" id="st-loc-prev" data-i18n-aria="s.prev" aria-label="Previous">‹</button><b id="st-loc">–</b><button type="button" id="st-loc-next" data-i18n-aria="s.next" aria-label="Next">›</button></div>
+          </div>
+          <div class="st-actions">
+            <a class="st-btn" id="st-open" href="/remote" data-i18n="s.open"></a>
+            <button class="st-btn primary" id="st-close" type="button" data-i18n="s.close"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="cloud" fill="currentColor">
+        <ellipse cx="95" cy="86" rx="82" ry="30"/>
+        <circle cx="128" cy="58" r="40"/>
+        <circle cx="190" cy="64" r="34"/>
+        <ellipse cx="205" cy="86" rx="86" ry="28"/>
+      </g>
+    </defs>
+  </svg>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/display.js"></script>
+</body>
+</html>

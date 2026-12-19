@@ -1,0 +1,21 @@
+{
+  "name": "aircraft-monitor",
+  "version": "1.0.0",
+  "description": "Live-Anzeige der Flugzeuge über dem eigenen Standort (Backend + Display-Webseite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "DEMO=1 node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "@fontsource/ibm-plex-mono": "^5.0.0",
+    "express": "^4.19.2",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.18.0"
+  },
+  "license": "CC-BY-NC-SA-4.0"
+}
